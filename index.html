@@ -435,6 +435,24 @@ function buildCampus(){
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,10),new THREE.MeshBasicMaterial({color:0xfbbf24}));
  bulb.position.y=2.98;ellieBot.add(bulb);
  ellieBot.position.set(0,0,0);scene.add(ellieBot);
+ // Foreground scenery (round 3): the lower ~half of the first-load frame was
+ // bare dark grid — the only thing between the spawn point (z 19) and the
+ // plaza ring (z 0) was the ground. A stone path, trees and lamps now fill
+ // that foreground so the campus reads as a place, not a void. Positions
+ // verified with the real three.js bundle: trees span y 168-353px, lamps
+ // y 196-329px, path runs from the ring (y 217px) off the bottom edge.
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(3.4,17),new THREE.MeshStandardMaterial({color:0x4a5488,roughness:1}));
+ path.rotation.x=-Math.PI/2;path.position.set(0,0.02,8.5);scene.add(path);
+ function tree(x,z){const t=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.26,1.2,10),new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:.9}));trunk.position.y=0.6;t.add(trunk);
+  const top=new THREE.Mesh(new THREE.ConeGeometry(1.4,2.8,8),new THREE.MeshStandardMaterial({color:0x2f9e6e,roughness:.7,emissive:0x0d5c3a,emissiveIntensity:.25}));top.position.y=2.6;t.add(top);
+  t.position.set(x,0,z);scene.add(t)}
+ tree(-5.5,7);tree(5.5,7);tree(-7,12);tree(7,12);
+ function lamp(x,z){const l=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.2,8),new THREE.MeshStandardMaterial({color:0x9aa3c7,roughness:.5}));pole.position.y=1.1;l.add(pole);
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),new THREE.MeshBasicMaterial({color:0xfbbf24}));globe.position.y=2.35;l.add(globe);
+  l.position.set(x,0,z);scene.add(l)}
+ lamp(-2.8,5);lamp(2.8,5);lamp(-2.8,11);lamp(2.8,11);
  // campus buildings — one per track
  LESSONS.forEach((L,i)=>{
   const p=STATION_POS[i];
@@ -447,7 +465,7 @@ function buildCampus(){
   roof.position.y=3.8;roof.rotation.y=Math.PI/4;g.add(roof);
   const orb=new THREE.Mesh(new THREE.OctahedronGeometry(0.5),new THREE.MeshStandardMaterial({color:0xffffff,emissive:L.color,emissiveIntensity:.9}));
   orb.position.y=4.9;g.add(orb);g.userData.orb=orb;
-  const label=makeLabel("Track "+L.n,L.title,L.css);label.position.set(0,6.6,1.4);g.add(label);
+  const label=makeLabel("Track "+L.n,L.title,L.css);label.position.set(0,i===6?9.3:6.6,1.4);g.add(label); // round 3: Track 7's card sat between Tracks 2/3 and overlapped both (19x32px live); raised so it clears them by ~14px at desktop spawn
   g.position.set(p[0],0,p[2]);g.userData.lesson=L;scene.add(g);stations3D.push(g);
  });
  resizeLab();window.addEventListener("resize",resizeLab);
